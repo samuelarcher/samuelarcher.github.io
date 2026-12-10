@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>3rd Grade Division Speed Drill</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      height: 100%;
+    }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 16px 50px rgba(0,0,0,0.28);
+      padding: 24px 18px;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      margin: auto;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.5rem, 5vw, 1.8rem);
+      color: #1a6b9c;
+      line-height: 1.2;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      color: #666;
+      font-size: clamp(0.9rem, 3.5vw, 1rem);
+    }
+    label {
+      display: block;
+      text-align: left;
+      font-weight: 600;
+      margin: 16px 0 6px;
+      color: #444;
+      font-size: 0.95rem;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      padding: 16px 14px;
+      font-size: 1.2rem;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      background: #fafafa;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23555' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    select:focus, input:focus {
+      outline: none;
+      border-color: #1a6b9c;
+      background-color: #fff;
+    }
+    button {
+      margin-top: 16px;
+      padding: 18px 20px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      background: #1a6b9c;
+      color: white;
+      width: 100%;
+      min-height: 56px;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s, background 0.15s;
+    }
+    button:hover { background: #155a82; }
+    button:active { transform: scale(0.98); }
+    button.secondary {
+      background: #eee;
+      color: #333;
+      margin-top: 10px;
+    }
+    button.secondary:hover { background: #ddd; }
+
+    #quiz, #results { display: none; }
+    #timer {
+      font-size: clamp(2.6rem, 12vw, 3.4rem);
+      font-weight: 800;
+      color: #1a6b9c;
+      margin: 4px 0 12px;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    #timer.low { color: #e74c3c; animation: pulse 0.6s infinite; }
+    @keyframes pulse { 50% { opacity: 0.7; } }
+    #problem {
+      font-size: clamp(2.6rem, 12vw, 3.4rem);
+      font-weight: 800;
+      margin: 8px 0 16px;
+      color: #222;
+      letter-spacing: -1px;
+      line-height: 1.1;
+    }
+    #answer {
+      font-size: clamp(2rem, 10vw, 2.5rem);
+      text-align: center;
+      padding: 14px 10px;
+      margin-bottom: 6px;
+      min-height: 64px;
+    }
+    #stats {
+      margin-top: 16px;
+      font-size: clamp(0.95rem, 4vw, 1.1rem);
+      color: #555;
+    }
+    #stats strong { color: #27ae60; }
+    .wrong-flash { animation: shake 0.4s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    #results h2 {
+      color: #1a6b9c;
+      margin-top: 0;
+      font-size: clamp(1.4rem, 5vw, 1.7rem);
+    }
+    .big-score {
+      font-size: clamp(2.4rem, 12vw, 3rem);
+      font-weight: 800;
+      color: #27ae60;
+      margin: 8px 0;
+      line-height: 1;
+    }
+    .missed {
+      text-align: left;
+      background: #fff8f8;
+      border: 1px solid #f5c6cb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      max-height: 160px;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .missed div { padding: 5px 0; }
+    .best {
+      margin-top: 6px;
+      color: #27ae60;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+    .parent-note {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: #888;
+      line-height: 1.4;
+    }
+
+    @media (min-width: 600px) {
+      .container {
+        padding: 32px 28px;
+        max-width: 540px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .container { padding: 18px 12px; }
+      #problem { font-size: 2.2rem; }
+      #timer { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Setup Screen -->
+    <div id="setup">
+      <h1>Division Speed Drill</h1>
+      <p class="subtitle">3rd Grade Division Facts • Type answers as fast as you can!</p>
+
+      <label for="duration">How long should the drill last?</label>
+      <select id="duration">
+        <option value="30">30 seconds</option>
+        <option value="60" selected>1 minute</option>
+        <option value="90">1 minute 30 seconds</option>
+        <option value="120">2 minutes</option>
+        <option value="180">3 minutes</option>
+        <option value="300">5 minutes</option>
+      </select>
+
+      <label for="maxFactor">Tables up to</label>
+      <select id="maxFactor">
+        <option value="10">Up to 10</option>
+        <option value="12" selected>Up to 12</option>
+      </select>
+
+      <label for="focus">Focus on a specific divisor (optional)</label>
+      <select id="focus">
+        <option value="0" selected>All divisors (mixed)</option>
+        <option value="2">Only ÷ 2</option>
+        <option value="3">Only ÷ 3</option>
+        <option value="4">Only ÷ 4</option>
+        <option value="5">Only ÷ 5</option>
+        <option value="6">Only ÷ 6</option>
+        <option value="7">Only ÷ 7</option>
+        <option value="8">Only ÷ 8</option>
+        <option value="9">Only ÷ 9</option>
+        <option value="10">Only ÷ 10</option>
+        <option value="11">Only ÷ 11</option>
+        <option value="12">Only ÷ 12</option>
+      </select>
+
+      <button onclick="startDrill()">Start Drill</button>
+      <p class="parent-note">Works on phones and computers. On a phone the number pad pops up automatically. All problems have whole-number answers (division facts that match the times tables).</p>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz">
+      <div id="timer">01:00</div>
+      <div id="problem">56 ÷ 7 =</div>
+      <input type="number" id="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?" autofocus>
+      <button onclick="checkAnswer()">Submit (or press Enter)</button>
+      <div id="stats">Correct: <strong>0</strong> &nbsp;|&nbsp; Wrong: 0 &nbsp;|&nbsp; Total: 0</div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results">
+      <h2>Time’s Up!</h2>
+      <div class="big-score" id="bigScore">25</div>
+      <p id="scoreDetails">correct out of 32 attempts</p>
+      <p id="accuracy"></p>
+      <p id="rate"></p>
+      <div id="bestNote" class="best"></div>
+      <div id="missedBox" class="missed" style="display:none;">
+        <strong>Missed problems (review these):</strong>
+        <div id="missedList"></div>
+      </div>
+      <button onclick="restartSame()">Try Again (same settings)</button>
+      <button class="secondary" onclick="backToSetup()">Change Settings</button>
+    </div>
+  </div>
+
+  <script>
+    let duration = 60;
+    let timeLeft = 60;
+    let timerInterval = null;
+    let correct = 0;
+    let wrong = 0;
+    let currentDividend = 0;
+    let currentDivisor = 0;
+    let currentQuotient = 0;
+    let maxFactor = 12;
+    let focus = 0;
+    let missed = [];
+    let audioCtx = null;
+
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function playTone(freq, duration = 0.12, type = 'sine') {
+      try {
+        const ctx = getAudio();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) { /* ignore if audio blocked */ }
+    }
+
+    function startDrill() {
+      duration = parseInt(document.getElementById('duration').value, 10);
+      maxFactor = parseInt(document.getElementById('maxFactor').value, 10);
+      focus = parseInt(document.getElementById('focus').value, 10);
+      timeLeft = duration;
+      correct = 0;
+      wrong = 0;
+      missed = [];
+
+      document.getElementById('setup').style.display = 'none';
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('quiz').style.display = 'block';
+
+      nextProblem();
+      updateTimerDisplay();
+      updateStats();
+
+      const answerEl = document.getElementById('answer');
+      answerEl.value = '';
+      setTimeout(() => answerEl.focus(), 50);
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) endDrill();
+      }, 1000);
+    }
+
+    function nextProblem() {
+      if (focus > 0) {
+        currentDivisor = focus;
+        currentQuotient = Math.floor(Math.random() * maxFactor) + 1;
+      } else {
+        currentDivisor = Math.floor(Math.random() * maxFactor) + 1;
+        currentQuotient = Math.floor(Math.random() * maxFactor) + 1;
+      }
+      currentDividend = currentDivisor * currentQuotient;
+
+      document.getElementById('problem').textContent = `${currentDividend} ÷ ${currentDivisor} =`;
+      const input = document.getElementById('answer');
+      input.value = '';
+      input.classList.remove('wrong-flash');
+    }
+
+    function checkAnswer() {
+      const input = document.getElementById('answer');
+      const raw = input.value.trim();
+      if (raw === '') return;
+      const ans = parseInt(raw, 10);
+      const expected = currentQuotient;
+
+      if (ans === expected) {
+        correct++;
+        playTone(880, 0.1);
+      } else {
+        wrong++;
+        missed.push({ 
+          dividend: currentDividend, 
+          divisor: currentDivisor, 
+          given: isNaN(ans) ? raw : ans, 
+          expected 
+        });
+        playTone(220, 0.2, 'square');
+        input.classList.add('wrong-flash');
+      }
+      updateStats();
+      nextProblem();
+      input.focus();
+    }
+
+    function updateStats() {
+      const total = correct + wrong;
+      document.getElementById('stats').innerHTML =
+        `Correct: <strong>${correct}</strong> &nbsp;|&nbsp; Wrong: ${wrong} &nbsp;|&nbsp; Total: ${total}`;
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timeLeft / 60);
+      const s = timeLeft % 60;
+      const el = document.getElementById('timer');
+      el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      el.classList.toggle('low', timeLeft <= 10 && timeLeft > 0);
+    }
+
+    function endDrill() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const total = correct + wrong;
+      const accuracy = total ? Math.round((correct / total) * 100) : 0;
+      const perMinute = duration > 0 ? ((correct / duration) * 60).toFixed(1) : 0;
+
+      document.getElementById('quiz').style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+
+      document.getElementById('bigScore').textContent = correct;
+      document.getElementById('scoreDetails').textContent =
+        `correct out of ${total} attempt${total === 1 ? '' : 's'}`;
+      document.getElementById('accuracy').textContent = `Accuracy: ${accuracy}%`;
+      document.getElementById('rate').textContent = `Speed: ${perMinute} correct per minute`;
+
+      // High score (separate key so it doesn't collide with multiplication)
+      const key = `divDrill_best_${duration}_${maxFactor}_${focus}`;
+      const prev = parseInt(localStorage.getItem(key) || '0', 10);
+      let bestMsg = '';
+      if (correct > prev) {
+        localStorage.setItem(key, correct);
+        bestMsg = '🎉 New personal best!';
+      } else if (prev > 0) {
+        bestMsg = `Best so far: ${prev}`;
+      }
+      document.getElementById('bestNote').textContent = bestMsg;
+
+      // Missed review
+      const missedBox = document.getElementById('missedBox');
+      const missedList = document.getElementById('missedList');
+      if (missed.length) {
+        missedList.innerHTML = missed.map(m =>
+          `<div>${m.dividend} ÷ ${m.divisor} = ${m.expected} &nbsp;(you typed ${m.given})</div>`
+        ).join('');
+        missedBox.style.display = 'block';
+      } else {
+        missedBox.style.display = 'none';
+      }
+
+      playTone(523, 0.15);
+      setTimeout(() => playTone(659, 0.15), 160);
+      setTimeout(() => playTone(784, 0.25), 320);
+    }
+
+    function restartSame() {
+      startDrill();
+    }
+
+    function backToSetup() {
+      if (timerInterval) clearInterval(timerInterval);
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('quiz').style.display = 'none';
+      document.getElementById('setup').style.display = 'block';
+    }
+
+    // Enter key to submit
+    document.addEventListener('DOMContentLoaded', () => {
+      const answer = document.getElementById('answer');
+      answer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+    });
+
+    document.getElementById('duration').addEventListener('keydown', e => {
+      if (e.key === 'Enter') startDrill();
+    });
+  </script>
+</body>
+</html>
