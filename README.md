@@ -5,5 +5,5 @@
 
 # Math 
 ## 3rd grade
-[Division](./division_speed_drill.html)
-[Multiplication](./multiplication_speed_drill.html)
+- [Division](./division_speed_drill.html)
+- [Multiplication](./multiplication_speed_drill.html)
