@@ -1,1 +1,11 @@
 theme: jekyll-theme-cayman
+
+# Repo docs and test tooling live in the repo but should not be published.
+# index.md is the site homepage.
+exclude:
+  - README.md
+  - tests
+  - package.json
+  - package-lock.json
+  - playwright.config.js
+  - node_modules
