@@ -3,7 +3,7 @@
 // Sound and speech are deliberately not checked.
 const { test, expect } = require('@playwright/test');
 
-const PATH = '/spelling-speed-drill.html';
+const PATH = '/drills/spelling/';
 
 // Size of each grade's word pool after lowercasing and removing duplicates.
 // If you intentionally edit a word list, update these numbers.
