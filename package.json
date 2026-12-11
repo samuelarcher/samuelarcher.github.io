@@ -1,0 +1,21 @@
+{
+  "name": "samuelarcher.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Speed drill pages and their regression tests",
+  "scripts": {
+    "serve": "http-server . -p 4173 -c-1 --silent",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samuelarcher/samuelarcher.github.io.git"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "http-server": "^14.1.1"
+  }
+}
