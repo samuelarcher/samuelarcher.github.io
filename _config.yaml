@@ -1,5 +1,9 @@
 theme: jekyll-theme-cayman
 
+# Lets the pages in redirects/ send old app URLs to their new locations.
+plugins:
+  - jekyll-redirect-from
+
 # Repo docs and test tooling live in the repo but should not be published.
 # index.md is the site homepage.
 exclude:

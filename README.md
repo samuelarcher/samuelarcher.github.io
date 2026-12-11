@@ -9,11 +9,11 @@ external dependencies. Progress and settings are saved in the browser's
 
 ## The apps
 
-| App | File | Grades |
-|---|---|---|
-| Multiplication Speed Drill | `multiplication_speed_drill.html` | 3rd |
-| Division Speed Drill | `division_speed_drill.html` | 3rd |
-| Spelling Speed Drill | `spelling-speed-drill.html` | 4th–7th |
+| App | File | URL | Grades |
+|---|---|---|---|
+| Multiplication Speed Drill | `drills/multiplication/index.html` | `/drills/multiplication/` | 3rd |
+| Division Speed Drill | `drills/division/index.html` | `/drills/division/` | 3rd |
+| Spelling Speed Drill | `drills/spelling/index.html` | `/drills/spelling/` | 4th–7th |
 
 ### Multiplication and division
 
@@ -41,20 +41,27 @@ the child types the spelling. Answers ignore case and surrounding spaces.
 ## Site layout
 
 - `index.md` is the public homepage (links to the apps).
+- `drills/<name>/index.html` holds each app. A new app goes in its own folder
+  under `drills/`, plus a link in `index.md` and tests in `tests/`.
+- `redirects/` keeps the old app URLs (such as `/spelling-speed-drill.html`)
+  working, using the `jekyll-redirect-from` plugin. Each file there maps one
+  old URL to its new location.
 - `README.md` (this file) is for the repository only and is excluded from the
   published site.
-- `_config.yaml` sets the Jekyll theme and lists the files that should not be
-  published (tests and tooling).
+- `_config.yaml` sets the Jekyll theme, enables the redirect plugin, and lists
+  the files that should not be published (tests and tooling).
 
 ## Running locally
 
 ```sh
 npm install
-npm run serve        # http://localhost:4173/multiplication_speed_drill.html
+npm run serve        # http://localhost:4173/drills/multiplication/
 ```
 
 You can also open the HTML files directly in a browser. Note that the
-"Home" link points to `/`, which only works when the site is served.
+"Home" link points to `/`, which only works when the site is served. The
+local server doesn't run Jekyll, so the homepage and the old-URL redirects
+only work on the published site.
 
 ## Tests
 

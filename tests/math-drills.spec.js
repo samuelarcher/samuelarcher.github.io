@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 const DRILLS = [
   {
     name: 'multiplication',
-    path: '/multiplication_speed_drill.html',
+    path: '/drills/multiplication/',
     storagePrefix: 'multDrill_best_',
     otherPrefix: 'divDrill_best_',
     // Expected answer for the problem currently on screen.
@@ -25,7 +25,7 @@ const DRILLS = [
   },
   {
     name: 'division',
-    path: '/division_speed_drill.html',
+    path: '/drills/division/',
     storagePrefix: 'divDrill_best_',
     otherPrefix: 'multDrill_best_',
     answer: (page) => page.evaluate(() => currentQuotient),
