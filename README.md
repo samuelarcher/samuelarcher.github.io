@@ -3,7 +3,7 @@
 # Spelling
 
 ## 4th-7th grade
-- [Spelling Speed Drill](./spelling-speed-drill-2.html)
+- [Spelling Speed Drill](./spelling-speed-drill.html)
 
 # Math 
 

@@ -583,7 +583,10 @@ document.querySelectorAll(".tab").forEach(tab => {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     tab.classList.add("active");
     document.getElementById(tab.dataset.tab).classList.add("active");
-    if (tab.dataset.tab === "focus") renderFocusList();
+    if (tab.dataset.tab === "focus") {
+      loadFocus();
+      renderFocusList();
+    }
   });
 });
 
@@ -605,6 +608,7 @@ document.getElementById("celebrateToggle").checked = localStorage.getItem("celeb
 document.getElementById("celebrateToggle").addEventListener("change", (e) => {
   localStorage.setItem("celebrateOn", e.target.checked ? "true" : "false");
 });
+loadFocus();
 renderFocusList();
 updateStats();
 updateWordCount();
