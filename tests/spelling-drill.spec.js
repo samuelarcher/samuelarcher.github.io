@@ -1,9 +1,14 @@
 // @ts-check
 // Regression tests for the spelling speed drill.
 // Sound and speech are deliberately not checked.
+// Tests only use what's on screen; to know the current word they turn on
+// "Show Word", or read it from the reveal after a wrong answer.
+const fs = require('fs');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
 
 const PATH = '/drills/spelling/';
+const WORDS_DIR = path.join(__dirname, '..', 'drills', 'spelling', 'words');
 
 // Size of each grade's word pool after lowercasing and removing duplicates.
 // If you intentionally edit a word list, update these numbers.
@@ -14,14 +19,31 @@ const POOL_SIZES = {
   '7th': { core: 338, withChallenge: 380 },
 };
 
+const readGradeFile = (grade) => JSON.parse(fs.readFileSync(path.join(WORDS_DIR, `${grade}.json`), 'utf8'));
+
+// Every word the drill could pick for a grade (core + challenge), as the page normalizes them.
+const poolFor = (grade) => {
+  const { core, challenge } = readGradeFile(grade);
+  return [...new Set([...core, ...challenge].map((w) => w.toLowerCase().trim()))];
+};
+
 test.beforeEach(async ({ page }) => {
   // Fake, paused clock: review delays and session time only move when a test advances them.
   await page.clock.install();
   await page.goto(PATH);
   await page.clock.pauseAt(Date.now() + 1_000);
+  // Word lists load from separate files; wait until the pool is ready.
+  await expect(page.locator('#wordCount')).toHaveText(/^Word pool:/);
 });
 
-const currentWord = (page) => page.evaluate(() => currentWord);
+// The word on screen. Only meaningful with "Show Word" on, or right after a wrong answer.
+const shownWord = async (page) => (await page.locator('#wordDisplay').textContent()) ?? '';
+
+// Start a drill with "Show Word" on, so the current word is visible.
+async function startShowingWord(page) {
+  await page.check('#showWordToggle');
+  await page.click('#startBtn');
+}
 
 async function submit(page, text) {
   await page.fill('#answerInput', text);
@@ -43,10 +65,13 @@ async function useFocusMode(page) {
   await page.check('input[name="mode"][value="focus"]');
 }
 
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const focusItem = (page, word) =>
-  page.locator('.focus-item').filter({ has: page.locator('.focus-word', { hasText: new RegExp(`^${word}$`) }) });
+  page.locator('.focus-item').filter({
+    has: page.locator('.focus-word', { hasText: new RegExp(`^${escapeRegExp(word)}$`) }),
+  });
 
-test.describe('word pools', () => {
+test.describe('word lists', () => {
   for (const [grade, sizes] of Object.entries(POOL_SIZES)) {
     test(`${grade} grade pool sizes`, async ({ page }) => {
       await page.selectOption('#gradeSelect', grade);
@@ -56,16 +81,41 @@ test.describe('word pools', () => {
         `Word pool: ${sizes.withChallenge} words (including challenge)`
       );
     });
+
+    test(`${grade} grade word list file is well formed`, () => {
+      const data = readGradeFile(grade);
+      expect(Object.keys(data).sort()).toEqual(['challenge', 'core']);
+      for (const list of [data.core, data.challenge]) {
+        expect(Array.isArray(list)).toBe(true);
+        expect(list.length).toBeGreaterThan(0);
+        // Letters, with single apostrophes or spaces between them. No stray spaces.
+        for (const w of list) expect(w).toMatch(/^[A-Za-z]+(?:[' ][A-Za-z]+)*$/);
+      }
+    });
   }
 
-  test('every word in every pool is lowercase, trimmed and unique', async ({ page }) => {
-    await page.check('#challengeToggle');
-    for (const grade of Object.keys(POOL_SIZES)) {
-      await page.selectOption('#gradeSelect', grade);
-      const words = await page.evaluate(() => getActiveWordList());
-      expect(new Set(words).size).toBe(words.length);
-      for (const w of words) expect(w).toMatch(/^[a-z][a-z' ]*[a-z]$/);
-    }
+  test('every grade in the dropdown has a word list file', async ({ page }) => {
+    const grades = await page.locator('#gradeSelect option').evaluateAll((os) => os.map((o) => o.value));
+    expect([...grades].sort()).toEqual(Object.keys(POOL_SIZES).sort());
+    for (const grade of grades) expect(fs.existsSync(path.join(WORDS_DIR, `${grade}.json`))).toBe(true);
+  });
+
+  test('Start is disabled and an error shows if the word list fails to load', async ({ page }) => {
+    await page.route('**/words/*.json', (route) => route.abort());
+    await page.reload();
+    await expect(page.locator('#wordCount')).toHaveText(/Couldn't load the word list/);
+    await expect(page.locator('#startBtn')).toBeDisabled();
+  });
+
+  test('a grade whose list loads after a failure can still be used', async ({ page }) => {
+    await page.route('**/words/5th.json', (route) => route.abort());
+    await page.selectOption('#gradeSelect', '5th');
+    await expect(page.locator('#wordCount')).toHaveText(/Couldn't load the word list/);
+    await page.unroute('**/words/5th.json');
+    await page.selectOption('#gradeSelect', '6th');
+    await page.selectOption('#gradeSelect', '5th');
+    await expect(page.locator('#wordCount')).toHaveText(`Word pool: ${POOL_SIZES['5th'].core} words (core only)`);
+    await expect(page.locator('#startBtn')).toBeEnabled();
   });
 });
 
@@ -78,15 +128,14 @@ test.describe('drilling', () => {
     await expect(page.locator('#wordDisplay')).toHaveText('🔊 Listen...');
   });
 
-  test('Show Word displays the word to spell', async ({ page }) => {
-    await page.check('#showWordToggle');
-    await page.click('#startBtn');
-    await expect(page.locator('#wordDisplay')).toHaveText(await currentWord(page));
+  test('Show Word displays a word from the grade list', async ({ page }) => {
+    await startShowingWord(page);
+    expect(poolFor('4th')).toContain(await shownWord(page));
   });
 
   test('a correct answer ignores case and surrounding spaces', async ({ page }) => {
-    await page.click('#startBtn');
-    await submit(page, `  ${(await currentWord(page)).toUpperCase()} `);
+    await startShowingWord(page);
+    await submit(page, `  ${(await shownWord(page)).toUpperCase()} `);
     await expect(page.locator('#feedback')).toHaveClass(/correct/);
     await expect(page.locator('#correctCount')).toHaveText('1');
     await expect(page.locator('#totalCount')).toHaveText('1');
@@ -94,8 +143,8 @@ test.describe('drilling', () => {
   });
 
   test('after a correct answer the next word comes after 250ms', async ({ page }) => {
-    await page.click('#startBtn');
-    await submit(page, await currentWord(page));
+    await startShowingWord(page);
+    await submit(page, await shownWord(page));
     await page.clock.runFor(200);
     await expect(page.locator('#feedback')).not.toHaveText('');
     await page.clock.runFor(100);
@@ -105,8 +154,8 @@ test.describe('drilling', () => {
 
   test('praise is plain "Correct!" when celebration is off', async ({ page }) => {
     await page.uncheck('#celebrateToggle');
-    await page.click('#startBtn');
-    await submit(page, await currentWord(page));
+    await startShowingWord(page);
+    await submit(page, await shownWord(page));
     await expect(page.locator('#feedback')).toHaveText('Correct!');
   });
 
@@ -114,10 +163,10 @@ test.describe('drilling', () => {
     page,
   }) => {
     await page.fill('#reviewSeconds', '2');
-    await page.click('#startBtn');
-    await submit(page, await currentWord(page));
+    await startShowingWord(page);
+    await submit(page, await shownWord(page));
     await page.clock.runFor(300);
-    const word = await currentWord(page);
+    const word = await shownWord(page);
     await submit(page, 'zzzz');
 
     await expect(page.locator('#feedback')).toHaveText(`Wrong — correct spelling: ${word}`);
@@ -132,10 +181,11 @@ test.describe('drilling', () => {
     await expect(page.locator('#feedback')).toHaveText('');
   });
 
-  test('a missed word is added to the focus list', async ({ page }) => {
+  test('a missed word is revealed and added to the focus list', async ({ page }) => {
     await page.click('#startBtn');
-    const word = await currentWord(page);
     await submit(page, 'zzzz');
+    const word = await shownWord(page);
+    expect(poolFor('4th')).toContain(word);
     await openTab(page, 'Focus Words');
     await expect(focusItem(page, word)).toContainText('Missed 1× · Streak 0');
   });
@@ -149,9 +199,9 @@ test.describe('drilling', () => {
   });
 
   test('session info shows elapsed time and rate', async ({ page }) => {
-    await page.click('#startBtn');
+    await startShowingWord(page);
     await page.clock.runFor(30_000);
-    await submit(page, await currentWord(page));
+    await submit(page, await shownWord(page));
     await expect(page.locator('#sessionInfo')).toHaveText('Session: 30s · ~2 correct/min');
   });
 });
@@ -161,17 +211,19 @@ test.describe('focus words', () => {
     await addFocusWord(page, 'rhythm');
     await addFocusWord(page, 'gauge');
     await useFocusMode(page);
-    await page.click('#startBtn');
-    for (let i = 0; i < 50; i++) {
-      expect(['rhythm', 'gauge']).toContain(await page.evaluate(() => pickWord()));
+    await page.fill('#reviewSeconds', '1');
+    await startShowingWord(page);
+    for (let i = 0; i < 15; i++) {
+      expect(['rhythm', 'gauge']).toContain(await shownWord(page));
+      await submit(page, 'zzzz');
+      await page.clock.runFor(1_100);
     }
   });
 
   test('focus mode with no focus words falls back to the full list', async ({ page }) => {
     await useFocusMode(page);
-    await page.click('#startBtn');
-    const pool = await page.evaluate(() => getActiveWordList());
-    expect(pool).toContain(await currentWord(page));
+    await startShowingWord(page);
+    expect(poolFor('4th')).toContain(await shownWord(page));
   });
 
   test('three correct answers in a row remove a focus word', async ({ page }) => {
@@ -243,6 +295,23 @@ test.describe('focus words', () => {
     await expect(page.locator('.focus-item')).toHaveCount(0);
   });
 
+  // Was a known bug: the old inline onclick="deleteFocusWord('couldn't')" broke on the apostrophe.
+  test('words with apostrophes can be edited and deleted', async ({ page }) => {
+    await addFocusWord(page, "couldnt");
+    page.once('dialog', (d) => d.accept("couldn't"));
+    await focusItem(page, 'couldnt').getByRole('button', { name: 'Edit' }).click();
+    await expect(page.locator('.focus-word')).toHaveText(["couldn't"]);
+    page.once('dialog', (d) => d.accept());
+    await focusItem(page, "couldn't").getByRole('button', { name: 'Delete' }).click();
+    await expect(page.locator('.focus-item')).toHaveCount(0);
+  });
+
+  test('focus words are shown as text, not HTML', async ({ page }) => {
+    await addFocusWord(page, '<b>bold</b>');
+    await expect(page.locator('.focus-word')).toHaveText(['<b>bold</b>']);
+    await expect(page.locator('.focus-word b')).toHaveCount(0);
+  });
+
   test('Clear All asks first, then empties the list', async ({ page }) => {
     await addFocusWord(page, 'rhythm');
     await addFocusWord(page, 'gauge');
@@ -267,6 +336,13 @@ test.describe('grades and settings', () => {
     await expect(page.locator('#gradeSelect')).toHaveValue('4th');
   });
 
+  test('an unknown saved grade falls back to 4th grade', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('spellingGrade', '9th'));
+    await page.reload();
+    await expect(page.locator('#gradeSelect')).toHaveValue('4th');
+    await expect(page.locator('#wordCount')).toHaveText(`Word pool: ${POOL_SIZES['4th'].core} words (core only)`);
+  });
+
   test('each grade keeps its own focus list', async ({ page }) => {
     await addFocusWord(page, 'rhythm');
     await page.selectOption('#gradeSelect', '5th');
@@ -274,6 +350,13 @@ test.describe('grades and settings', () => {
     await addFocusWord(page, 'gauge');
     await page.selectOption('#gradeSelect', '4th');
     await expect(page.locator('.focus-word')).toHaveText(['rhythm']);
+  });
+
+  test('changing grade switches the words drilled', async ({ page }) => {
+    await page.selectOption('#gradeSelect', '7th');
+    await expect(page.locator('#wordCount')).toHaveText(`Word pool: ${POOL_SIZES['7th'].core} words (core only)`);
+    await startShowingWord(page);
+    expect(poolFor('7th')).toContain(await shownWord(page));
   });
 
   test('the chosen grade is remembered after a reload', async ({ page }) => {
@@ -316,18 +399,10 @@ test.describe('grades and settings', () => {
 test.describe('known bugs', () => {
   const quick = { timeout: 1_000 };
 
-  test('words with apostrophes can be deleted from the focus list', async ({ page }) => {
-    test.fail();
-    await addFocusWord(page, "couldn't");
-    page.once('dialog', (d) => d.accept());
-    await focusItem(page, "couldn't").getByRole('button', { name: 'Delete' }).click();
-    await expect(page.locator('.focus-item')).toHaveCount(0, quick);
-  });
-
   test('answers are not accepted while a wrong answer is being reviewed', async ({ page }) => {
     test.fail();
-    await page.click('#startBtn');
-    const word = await currentWord(page);
+    await startShowingWord(page);
+    const word = await shownWord(page);
     await submit(page, 'zzzz');
     // The correct spelling is now on screen; typing it should not earn credit.
     await page.fill('#answerInput', word, { timeout: 1_000 }).catch(() => {});
@@ -338,16 +413,16 @@ test.describe('known bugs', () => {
 
   test('session rate never shows Infinity or NaN', async ({ page }) => {
     test.fail();
-    await page.click('#startBtn');
+    await startShowingWord(page);
     // Answer within the first second of the session.
-    await submit(page, await currentWord(page));
+    await submit(page, await shownWord(page));
     await expect(page.locator('#sessionInfo')).not.toContainText(/Infinity|NaN/, quick);
   });
 
   test('stopping and restarting does not skip the new first word', async ({ page }) => {
     test.fail();
-    await page.click('#startBtn');
-    await submit(page, await currentWord(page));
+    await startShowingWord(page);
+    await submit(page, await shownWord(page));
     // Stop and restart before the 250ms "next word" delay runs out.
     await page.click('#startBtn');
     await page.click('#startBtn');

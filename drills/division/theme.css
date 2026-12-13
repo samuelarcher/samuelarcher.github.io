@@ -1,0 +1,10 @@
+/* Division drill colors (blue). Layout lives in ../shared/math-drill.css.
+   Division problems are longer ("144 ÷ 12 ="), so the font is a little smaller. */
+:root {
+  --bg-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --accent: #1a6b9c;
+  --accent-hover: #155a82;
+  --focus-border: #1a6b9c;
+  --problem-size: clamp(2.6rem, 12vw, 3.4rem);
+  --problem-size-small: 2.2rem;
+}

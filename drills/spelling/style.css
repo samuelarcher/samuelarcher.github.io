@@ -1,0 +1,123 @@
+/* Spelling Speed Drill styles */
+:root {
+  --bg: #f0f7ff;
+  --card: #ffffff;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 12px;
+  min-height: 100vh;
+}
+.container { max-width: 640px; margin: 0 auto; }
+h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--primary); }
+.subtitle { color: var(--muted); font-size: 0.95rem; margin-bottom: 16px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tab {
+  flex: 1; padding: 10px; border: none; border-radius: 10px;
+  background: #e2e8f0; font-weight: 600; cursor: pointer; font-size: 0.95rem;
+}
+.tab.active { background: var(--primary); color: white; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+}
+.word-display {
+  font-size: 2.4rem;
+  font-weight: 700;
+  text-align: center;
+  min-height: 80px;
+  letter-spacing: 1px;
+  color: var(--primary);
+  margin: 8px 0;
+}
+.controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 48px;
+}
+button:active { transform: scale(0.98); }
+button.secondary { background: #64748b; }
+button.success { background: var(--success); }
+button.danger { background: var(--danger); }
+input[type="text"] {
+  width: 100%;
+  padding: 14px;
+  font-size: 1.3rem;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  letter-spacing: 1px;
+  margin: 8px 0;
+}
+input:focus { outline: none; border-color: var(--primary); }
+.feedback {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  min-height: 32px;
+  margin: 8px 0;
+}
+.feedback.correct { color: var(--success); }
+.feedback.wrong { color: var(--danger); }
+.stats {
+  display: flex; justify-content: space-around; text-align: center;
+  margin: 12px 0; font-size: 0.95rem;
+}
+.stats div { padding: 8px; }
+.stats strong { display: block; font-size: 1.4rem; color: var(--primary); }
+.mode-select, .challenge-toggle { margin: 10px 0; text-align: center; }
+.mode-select label, .challenge-toggle label { margin: 0 10px; font-weight: 600; }
+.focus-list { list-style: none; padding: 0; margin: 0; }
+.focus-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px; border-bottom: 1px solid var(--border);
+  background: white; border-radius: 8px; margin-bottom: 6px;
+}
+.focus-item.high { background: #fef2f2; border-left: 4px solid var(--danger); }
+.focus-word { font-weight: 700; font-size: 1.1rem; }
+.focus-meta { color: var(--muted); font-size: 0.85rem; }
+.focus-actions { display: flex; gap: 6px; }
+.focus-actions button { padding: 8px 12px; font-size: 0.85rem; min-height: auto; }
+.add-form { display: flex; gap: 8px; margin-top: 12px; }
+.add-form input { flex: 1; margin: 0; font-size: 1rem; padding: 10px; }
+.empty { text-align: center; color: var(--muted); padding: 20px; }
+.session-info { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+.word-count { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+@media (max-width: 480px) {
+  .word-display { font-size: 2rem; }
+  h1 { font-size: 1.4rem; }
+}
+
+/* Small layout tweaks (previously inline style attributes) */
+.challenge-toggle.grade-row { margin-bottom: 12px; }
+.challenge-toggle.tight { margin-top: 6px; }
+.challenge-toggle label.spaced { margin-left: 16px; }
+#gradeSelect { margin-left: 8px; padding: 8px; font-size: 1rem; border-radius: 8px; }
+#reviewSeconds { width: 70px; margin-left: 6px; padding: 6px; font-size: 1rem; }
+.focus-title { margin-top: 0; font-size: 1.2rem; }
+.focus-title-note { color: var(--muted); font-size: 0.9rem; }
+.clear-row { margin-top: 12px; text-align: center; }
