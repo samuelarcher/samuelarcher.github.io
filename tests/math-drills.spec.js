@@ -1,56 +1,59 @@
 // @ts-check
 // Shared regression tests for the multiplication and division speed drills.
 // The two pages are near-identical, so every test runs against both.
+// Tests only use what's on screen: the expected answer is worked out from
+// the problem text, e.g. "8 × 7 =" or "56 ÷ 7 =".
 const { test, expect } = require('@playwright/test');
 
 const DRILLS = [
   {
     name: 'multiplication',
-    path: '/multiplication_speed_drill.html',
+    path: '/drills/multiplication/',
     storagePrefix: 'multDrill_best_',
     otherPrefix: 'divDrill_best_',
-    // Expected answer for the problem currently on screen.
-    answer: (page) => page.evaluate(() => currentA * currentB),
-    current: (page) => page.evaluate(() => ({ a: currentA, b: currentB })),
-    // Generate n problems inside the page and return what each one looked like.
-    sample: (page, n) =>
-      page.evaluate((n) => {
-        const out = [];
-        for (let i = 0; i < n; i++) {
-          nextProblem();
-          out.push({ a: currentA, b: currentB, shown: document.getElementById('problem').textContent });
-        }
-        return out;
-      }, n),
+    parse(text) {
+      const m = /^(\d+) × (\d+) =$/.exec(text);
+      if (!m) throw new Error(`Unexpected problem text: ${text}`);
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      return { a, b, answer: a * b };
+    },
   },
   {
     name: 'division',
-    path: '/division_speed_drill.html',
+    path: '/drills/division/',
     storagePrefix: 'divDrill_best_',
     otherPrefix: 'multDrill_best_',
-    answer: (page) => page.evaluate(() => currentQuotient),
-    current: (page) =>
-      page.evaluate(() => ({
-        dividend: currentDividend,
-        divisor: currentDivisor,
-        quotient: currentQuotient,
-      })),
-    sample: (page, n) =>
-      page.evaluate((n) => {
-        const out = [];
-        for (let i = 0; i < n; i++) {
-          nextProblem();
-          out.push({
-            dividend: currentDividend,
-            divisor: currentDivisor,
-            quotient: currentQuotient,
-            shown: document.getElementById('problem').textContent,
-          });
-        }
-        return out;
-      }, n),
+    parse(text) {
+      const m = /^(\d+) ÷ (\d+) =$/.exec(text);
+      if (!m) throw new Error(`Unexpected problem text: ${text}`);
+      const dividend = Number(m[1]);
+      const divisor = Number(m[2]);
+      return { dividend, divisor, quotient: dividend / divisor, answer: dividend / divisor };
+    },
   },
 ];
+
+// Problem currently on screen, parsed.
+async function currentProblem(page, drill) {
+  return drill.parse((await page.locator('#problem').textContent()) ?? '');
+}
+
+// Answer n problems with a wrong answer (0) as fast as possible, inside the
+// page, and return the text of each problem shown.
+function sampleProblems(page, n) {
+  return page.evaluate((n) => {
+    const problem = document.getElementById('problem');
+    const input = document.getElementById('answer');
+    const shown = [];
+    for (let i = 0; i < n; i++) {
+      shown.push(problem.textContent);
+      input.value = '0';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    }
+    return shown;
+  }, n);
+}
 
 for (const drill of DRILLS) {
   test.describe(`${drill.name} drill`, () => {
@@ -68,13 +71,15 @@ for (const drill of DRILLS) {
       await page.getByRole('button', { name: 'Start Drill' }).click();
     }
 
+    const answerOf = async (page) => (await currentProblem(page, drill)).answer;
+
     async function answerCorrectly(page) {
-      await page.fill('#answer', String(await drill.answer(page)));
+      await page.fill('#answer', String(await answerOf(page)));
       await page.press('#answer', 'Enter');
     }
 
     async function answerWrongly(page) {
-      await page.fill('#answer', String((await drill.answer(page)) + 1));
+      await page.fill('#answer', String((await answerOf(page)) + 1));
       await page.press('#answer', 'Enter');
     }
 
@@ -106,7 +111,7 @@ for (const drill of DRILLS) {
 
     test('the Submit button works the same as Enter', async ({ page }) => {
       await start(page);
-      await page.fill('#answer', String(await drill.answer(page)));
+      await page.fill('#answer', String(await answerOf(page)));
       await page.getByRole('button', { name: /Submit/ }).click();
       await expect(page.locator('#stats')).toHaveText('Correct: 1 | Wrong: 0 | Total: 1');
     });
@@ -121,27 +126,29 @@ for (const drill of DRILLS) {
 
     test('generated problems stay within the chosen tables', async ({ page }) => {
       await start(page, { maxFactor: 10 });
-      for (const { shown, ...p } of await drill.sample(page, 500)) {
+      const shown = await sampleProblems(page, 500);
+      for (const p of shown.map((t) => drill.parse(t))) {
         if (drill.name === 'multiplication') {
           expect(p.a).toBeGreaterThanOrEqual(1);
           expect(p.a).toBeLessThanOrEqual(10);
           expect(p.b).toBeGreaterThanOrEqual(1);
           expect(p.b).toBeLessThanOrEqual(10);
-          expect(shown).toBe(`${p.a} × ${p.b} =`);
         } else {
           expect(p.divisor).toBeGreaterThanOrEqual(1);
           expect(p.divisor).toBeLessThanOrEqual(10);
+          expect(Number.isInteger(p.quotient)).toBe(true);
           expect(p.quotient).toBeGreaterThanOrEqual(1);
           expect(p.quotient).toBeLessThanOrEqual(10);
-          expect(p.dividend).toBe(p.divisor * p.quotient);
-          expect(shown).toBe(`${p.dividend} ÷ ${p.divisor} =`);
         }
       }
+      // Every one of the 500 answers was wrong and counted.
+      await expect(page.locator('#stats')).toHaveText('Correct: 0 | Wrong: 500 | Total: 500');
     });
 
     test('focus mode always uses the chosen number', async ({ page }) => {
       await start(page, { focus: 7 });
-      for (const p of await drill.sample(page, 200)) {
+      const shown = await sampleProblems(page, 200);
+      for (const p of shown.map((t) => drill.parse(t))) {
         if (drill.name === 'multiplication') {
           expect([p.a, p.b]).toContain(7);
         } else {
@@ -164,7 +171,7 @@ for (const drill of DRILLS) {
       await expect(page.locator('#results')).toBeVisible();
       // The countdown must stop once the drill ends.
       await page.clock.runFor(5_000);
-      expect(await page.evaluate(() => timeLeft)).toBe(0);
+      await expect(page.locator('#timer')).toHaveText('00:00');
     });
 
     test('results show score, accuracy, speed and missed problems', async ({ page }) => {
@@ -172,8 +179,8 @@ for (const drill of DRILLS) {
       await answerCorrectly(page);
       await answerCorrectly(page);
       await answerCorrectly(page);
-      const missed = await drill.current(page);
-      const expected = await drill.answer(page);
+      const missedText = (await page.locator('#problem').textContent())?.replace(/ =$/, '');
+      const expected = await answerOf(page);
       await page.fill('#answer', String(expected + 1));
       await page.press('#answer', 'Enter');
       await page.clock.runFor(30_000);
@@ -183,11 +190,9 @@ for (const drill of DRILLS) {
       await expect(page.locator('#accuracy')).toHaveText('Accuracy: 75%');
       await expect(page.locator('#rate')).toHaveText('Speed: 6.0 correct per minute');
       await expect(page.locator('#missedBox')).toBeVisible();
-      const line =
-        drill.name === 'multiplication'
-          ? `${missed.a} × ${missed.b} = ${expected}`
-          : `${missed.dividend} ÷ ${missed.divisor} = ${expected}`;
-      await expect(page.locator('#missedList')).toContainText(`${line} (you typed ${expected + 1})`);
+      await expect(page.locator('#missedList')).toContainText(
+        `${missedText} = ${expected} (you typed ${expected + 1})`
+      );
     });
 
     test('results handle zero attempts and a single attempt', async ({ page }) => {
@@ -254,7 +259,7 @@ for (const drill of DRILLS) {
     test('a decimal answer is not marked correct', async ({ page }) => {
       test.fail();
       await start(page);
-      await page.fill('#answer', `${await drill.answer(page)}.9`);
+      await page.fill('#answer', `${await answerOf(page)}.9`);
       await page.press('#answer', 'Enter');
       await expect(page.locator('#stats')).toHaveText('Correct: 0 | Wrong: 1 | Total: 1', {
         timeout: 1_000,

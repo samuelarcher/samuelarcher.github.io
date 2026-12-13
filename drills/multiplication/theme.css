@@ -1,0 +1,9 @@
+/* Multiplication drill colors (purple). Layout lives in ../shared/math-drill.css. */
+:root {
+  --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --accent: #5a3d8a;
+  --accent-hover: #4a2f75;
+  --focus-border: #764ba2;
+  --problem-size: clamp(2.8rem, 14vw, 3.6rem);
+  --problem-size-small: 2.4rem;
+}

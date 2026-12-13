@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>3rd Grade Multiplication Speed Drill</title>
+  <link rel="stylesheet" href="../shared/math-drill.css">
+  <link rel="stylesheet" href="theme.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="container">
+    <a href="/">Home</a>
+    <hr><br>
+    <!-- Setup Screen -->
+    <div id="setup">
+      <h1>Multiplication Speed Drill</h1>
+      <p class="subtitle">3rd Grade Times Tables • Type answers as fast as you can!</p>
+
+      <label for="duration">How long should the drill last?</label>
+      <select id="duration">
+        <option value="30">30 seconds</option>
+        <option value="60" selected>1 minute</option>
+        <option value="90">1 minute 30 seconds</option>
+        <option value="120">2 minutes</option>
+        <option value="180">3 minutes</option>
+        <option value="300">5 minutes</option>
+      </select>
+
+      <label for="maxFactor">Tables up to</label>
+      <select id="maxFactor">
+        <option value="10">10 × 10</option>
+        <option value="12" selected>12 × 12</option>
+      </select>
+
+      <label for="focus">Focus on a specific number (optional)</label>
+      <select id="focus">
+        <option value="0" selected>All tables (mixed)</option>
+        <option value="2">Only × 2</option>
+        <option value="3">Only × 3</option>
+        <option value="4">Only × 4</option>
+        <option value="5">Only × 5</option>
+        <option value="6">Only × 6</option>
+        <option value="7">Only × 7</option>
+        <option value="8">Only × 8</option>
+        <option value="9">Only × 9</option>
+        <option value="10">Only × 10</option>
+        <option value="11">Only × 11</option>
+        <option value="12">Only × 12</option>
+      </select>
+
+      <button id="startBtn">Start Drill</button>
+      <p class="parent-note">Works on phones and computers. On a phone the number pad pops up automatically. Parent tip: Start with 1 minute on mixed tables.</p>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz">
+      <div id="timer">01:00</div>
+      <div id="problem">8 × 7 =</div>
+      <input type="number" id="answer" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="?" autofocus>
+      <button id="submitBtn">Submit (or press Enter)</button>
+      <div id="stats">Correct: <strong>0</strong> &nbsp;|&nbsp; Wrong: 0 &nbsp;|&nbsp; Total: 0</div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="results">
+      <h2>Time’s Up!</h2>
+      <div class="big-score" id="bigScore">25</div>
+      <p id="scoreDetails">correct out of 32 attempts</p>
+      <p id="accuracy"></p>
+      <p id="rate"></p>
+      <div id="bestNote" class="best"></div>
+      <div id="missedBox" class="missed" style="display:none;">
+        <strong>Missed problems (review these):</strong>
+        <div id="missedList"></div>
+      </div>
+      <button id="tryAgainBtn">Try Again (same settings)</button>
+      <button id="changeSettingsBtn" class="secondary">Change Settings</button>
+    </div>
+  </div>
+</body>
+</html>

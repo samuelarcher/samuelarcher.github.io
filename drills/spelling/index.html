@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Spelling Speed Drill (Grades 4–7)</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<a href="/">Home</a>
+<hr>
+<div class="container">
+  <h1>Spelling Speed Drill</h1>
+  <p class="subtitle">Select a grade. Focus words and word lists are stored separately per grade.</p>
+
+  <div class="challenge-toggle grade-row">
+    <label>Grade:
+      <select id="gradeSelect">
+        <option value="4th">4th Grade</option>
+        <option value="5th">5th Grade</option>
+        <option value="6th">6th Grade</option>
+        <option value="7th">7th Grade</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="drill">Speed Drill</button>
+    <button class="tab" data-tab="focus">Focus Words</button>
+  </div>
+
+  <!-- DRILL PANEL -->
+  <div id="drill" class="panel active">
+    <div class="card">
+      <div class="mode-select">
+        <label><input type="radio" name="mode" value="all" checked> All Words</label>
+        <label><input type="radio" name="mode" value="focus"> Focus Mode</label>
+      </div>
+      <div class="challenge-toggle">
+        <label><input type="checkbox" id="challengeToggle"> Include Challenge Words</label>
+        <label class="spaced"><input type="checkbox" id="showWordToggle"> Show Word</label>
+      </div>
+      <div class="challenge-toggle tight">
+        <label>Wrong-answer review time:
+          <input type="number" id="reviewSeconds" min="1" max="10" step="0.5" value="3"> seconds
+        </label>
+      </div>
+      <div class="challenge-toggle tight">
+        <label><input type="checkbox" id="celebrateToggle" checked> Celebration (sound + praise)</label>
+      </div>
+      <div class="word-count" id="wordCount">Loading word pool…</div>
+      <div class="word-display" id="wordDisplay">Ready?</div>
+      <div class="controls">
+        <button id="speakBtn" class="secondary">🔊 Hear Word</button>
+        <button id="startBtn">Start Drill</button>
+      </div>
+      <input type="text" id="answerInput" placeholder="Type the spelling..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" disabled>
+      <div class="feedback" id="feedback"></div>
+      <div class="stats">
+        <div><strong id="correctCount">0</strong> Correct</div>
+        <div><strong id="totalCount">0</strong> Tried</div>
+        <div><strong id="streak">0</strong> Streak</div>
+      </div>
+      <div class="session-info" id="sessionInfo"></div>
+    </div>
+  </div>
+
+  <!-- FOCUS PANEL -->
+  <div id="focus" class="panel">
+    <div class="card">
+      <h2 class="focus-title">Focus Words <span class="focus-title-note">(missed words prioritized)</span></h2>
+      <ul class="focus-list" id="focusList"></ul>
+      <div class="add-form">
+        <input type="text" id="newWordInput" placeholder="Add a custom focus word...">
+        <button id="addWordBtn">Add</button>
+      </div>
+      <div class="clear-row">
+        <button id="clearFocusBtn" class="danger">Clear All Focus Words</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

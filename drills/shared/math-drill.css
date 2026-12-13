@@ -1,0 +1,187 @@
+/* Shared styles for the math speed drills.
+   Each app must also load its own theme.css, which sets these variables:
+   --bg-gradient, --accent, --accent-hover, --focus-border,
+   --problem-size, --problem-size-small */
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  height: 100%;
+}
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg-gradient);
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  -webkit-text-size-adjust: 100%;
+}
+.container {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 16px 50px rgba(0,0,0,0.28);
+  padding: 24px 18px;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  margin: auto;
+}
+h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 5vw, 1.8rem);
+  color: var(--accent);
+  line-height: 1.2;
+}
+.subtitle {
+  margin: 0 0 20px;
+  color: #666;
+  font-size: clamp(0.9rem, 3.5vw, 1rem);
+}
+label {
+  display: block;
+  text-align: left;
+  font-weight: 600;
+  margin: 16px 0 6px;
+  color: #444;
+  font-size: 0.95rem;
+}
+select, input[type="number"] {
+  width: 100%;
+  padding: 16px 14px;
+  font-size: 1.2rem;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  background: #fafafa;
+  -webkit-appearance: none;
+  appearance: none;
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23555' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+select:focus, input:focus {
+  outline: none;
+  border-color: var(--focus-border);
+  background-color: #fff;
+}
+button {
+  margin-top: 16px;
+  padding: 18px 20px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--accent);
+  color: white;
+  width: 100%;
+  min-height: 56px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s, background 0.15s;
+}
+button:hover { background: var(--accent-hover); }
+button:active { transform: scale(0.98); }
+button.secondary {
+  background: #eee;
+  color: #333;
+  margin-top: 10px;
+}
+button.secondary:hover { background: #ddd; }
+
+#quiz, #results { display: none; }
+#timer {
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  font-weight: 800;
+  color: var(--accent);
+  margin: 4px 0 12px;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+#timer.low { color: #e74c3c; animation: pulse 0.6s infinite; }
+@keyframes pulse { 50% { opacity: 0.7; } }
+#problem {
+  font-size: var(--problem-size);
+  font-weight: 800;
+  margin: 8px 0 16px;
+  color: #222;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+#answer {
+  font-size: clamp(2rem, 10vw, 2.5rem);
+  text-align: center;
+  padding: 14px 10px;
+  margin-bottom: 6px;
+  min-height: 64px;
+}
+#stats {
+  margin-top: 16px;
+  font-size: clamp(0.95rem, 4vw, 1.1rem);
+  color: #555;
+}
+#stats strong { color: #27ae60; }
+.wrong-flash { animation: shake 0.4s; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+#results h2 {
+  color: var(--accent);
+  margin-top: 0;
+  font-size: clamp(1.4rem, 5vw, 1.7rem);
+}
+.big-score {
+  font-size: clamp(2.4rem, 12vw, 3rem);
+  font-weight: 800;
+  color: #27ae60;
+  margin: 8px 0;
+  line-height: 1;
+}
+.missed {
+  text-align: left;
+  background: #fff8f8;
+  border: 1px solid #f5c6cb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 14px 0;
+  max-height: 160px;
+  overflow-y: auto;
+  font-size: 0.92rem;
+  -webkit-overflow-scrolling: touch;
+}
+.missed div { padding: 5px 0; }
+.best {
+  margin-top: 6px;
+  color: #27ae60;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.parent-note {
+  margin-top: 16px;
+  font-size: 0.78rem;
+  color: #888;
+  line-height: 1.4;
+}
+
+/* Desktop tweaks */
+@media (min-width: 600px) {
+  .container {
+    padding: 32px 28px;
+    max-width: 540px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .container { padding: 18px 12px; }
+  #problem { font-size: var(--problem-size-small); }
+  #timer { font-size: 2.4rem; }
+}
